@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html>
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta
+      name="viewport"
+      content="initial-scale=1.0, user-scalable=no, width=device-width"
+    />
+    <title>红色旅游景点</title>
+    <link rel="stylesheet" type="text/css" href="../static/css/reset.css" />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="../static/css/login.css"
+    />
+  </head>
+  <body>
+    <div class="wp">
+      <div class="boardLogin">
+        <a href="#" class="logo">
+          <h2 style="font-size: 38px; color: #ff8c01; font-weight: bold">
+            红色旅游景点
+          </h2>
+        </a>
+
+        <form>
+          <div class="inpGroup">
+            <span class="loginIco1"></span>
+            <input id="name" type="text" placeholder="请输入您的用户名" />
+          </div>
+
+          <br />
+          <div class="inpGroup">
+            <span class="loginIco2"></span>
+            <input id="password" type="password" placeholder="请输入您的密码" />
+          </div>
+          <br />
+
+          <input
+            value="提交"
+            class="submit"
+            onclick="Submit()"
+          />
+        </form>
+      </div>
+    </div>
+    <!-- 粒子动效 -->
+    <div id="particles-js"></div>
+  </body>
+  <script type="text/javascript" src="../static/js/lib/jquery.min.js"></script>
+
+  <!-- 导入粒子特效文件和配置文件 -->
+  <script src="../static/js/lib/particles.min.js"></script>
+  <script src="../static/js/lib/particlesApp.js"></script>
+
+  <script type="text/javascript">
+    function Submit() {
+      var name = $("#name").val();
+      var password = $("#password").val();
+      form_data = { name: name, password: password };
+      var data_obj = JSON.stringify(form_data);
+      $.ajax({
+        url: "/",
+        type: "POST",
+        data: data_obj,
+        contentType: "application/json;charset=utf-8",
+        success: function (data) {
+          console.log(data);
+          if (data.code === 200) {
+            window.location.href = "/scanboard";
+          } else {
+            window.location.href = "/";
+          }
+        },
+      });
+    }
+  </script>
+</html>

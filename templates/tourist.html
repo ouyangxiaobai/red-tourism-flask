@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta
+      name="viewport"
+      content="initial-scale=1.0, user-scalable=no, width=device-width"
+    />
+    <title>游客统计</title>
+    <link rel="stylesheet" type="text/css" href="../static/css/reset.css" />
+    <link rel="stylesheet" type="text/css" href="../static/css/scanboard.css" />
+    <script
+      type="text/javascript"
+      src="../static/js/lib/jquery.min.js"
+    ></script>
+    <style>
+      #pieChart {
+        position: absolute;
+        top: 10%;
+        right: 0;
+        width: 400px;
+        height: 40%;
+      }
+      #lineChart {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 400px;
+        height: 40%;
+      }
+      #sceneryVideo {
+        margin: 5%;
+        width: 65%;
+        height: 70%;
+        background-color: #07152f;
+        display: flex;
+      }
+      .videoSelector {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .videoSelector img {
+        width: 60%;
+        height: 100px;
+        object-fit: cover;
+        box-sizing: content-box;
+        margin: 5px;
+        border-radius: 5px;
+      }
+      .content {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+      }
+      #sceneryVideo video {
+        width: 60%;
+      }
+      .rightbar {
+        height: 100%;
+        width: 30%;
+      }
+      .selector-text {
+        position: absolute;
+        display: inline-block;
+    margin: 10px 0 0 5%;
+    font-size: 20px;
+    color: #fff;
+      }
+      .video-text {
+        position: absolute;
+        display: inline-block;
+    margin: 10px 0 0 41%;
+    font-size: 20px;
+    color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <!--Top Start!-->
+    <div id="top">
+      <div class="wp clearfix">
+        <div class="left pageTit">
+          <a class="summaryBtn" href="javascript:;">景点推荐</a>
+        </div>
+        <div class="center topLogo">
+          <a href="#">红色旅游景点</a>
+        </div>
+        <div class="time_right">
+          <div class="topTime">时间加载中...</div>
+          <div class="clearfix">
+            <a href="{{ url_for('loginout') }}" class="signOut fr">退出</a>
+            <a href="{{ url_for('scanboard') }}" class="signOut fr">返回</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!--Top End!-->
+
+    <!--Main Start!-->
+    <div class="content">
+      <div class="selector-text">选择以查看不同景区监控</div>
+        <div class="video-text">某景区场景视频</div>
+      <div id="sceneryVideo">
+        <div class="videoSelector">
+          <img src="../static/images/video1_img.png" alt="video1" />
+          <img src="../static/images/video2_img.png" alt="video2" />
+          <img src="../static/images/video3_img.png" alt="video3" />
+          <img src="../static/images/video4_img.png" alt="video4" />
+        </div>
+        <video
+          muted="true"
+          defaultMuted="true"
+          loop="loop"
+          width="100%"
+          height="100%"
+          controls
+        >
+          <source src="../static/video/video1.mp4" type="video/mp4" />
+          您的浏览器不支持Video标签。
+        </video>
+      </div>
+      <div class="rightbar">
+        <div id="pieChart"></div>
+        <div id="lineChart"></div>
+      </div>
+    </div>
+
+    <!--Main End!-->
+  </body>
+  <script type="text/javascript" src="../static/js/lib/echarts.min.js"></script>
+  <script type="text/javascript">
+    let pieChartDom = document.querySelector("#pieChart");
+    let pieChart = echarts.init(pieChartDom);
+    let pieOption = {
+      title: {
+        text: "成都某景区周平均客流量",
+        textStyle: {
+          fontWeight: "normal",
+          color: "#fff",
+          fontSize: 14,
+        },
+        left: "center",
+      },
+      legend: {
+        left: "center",
+        top: "bottom",
+        data: ["周一", "周二", "周三", "周四", "周五", "周六", "周日"],
+        textStyle: {
+          //图例文字的样式
+          color: "#fff",
+          fontSize: 12,
+        },
+      },
+      tooltip: {
+        trigger: "item",
+      },
+      series: [
+        {
+          name: "面积模式",
+          type: "pie",
+          radius: "55%",
+          center: ["50%", "50%"],
+          roseType: "area",
+          itemStyle: {
+            borderRadius: 8,
+            shadowBlur: 200,
+            shadowColor: "rgba(0, 0, 0, 0.5)",
+          },
+          data: [
+            {
+              value: 403,
+              name: "周一",
+              itemStyle: {
+                normal: { color: "#D76662" },
+              },
+            },
+            {
+              value: 383,
+              name: "周二",
+              itemStyle: {
+                normal: { color: "#ae302c" },
+              },
+            },
+            {
+              value: 325,
+              name: "周三",
+              itemStyle: {
+                normal: { color: "#a92e2a" },
+              },
+            },
+            {
+              value: 307,
+              name: "周四",
+              itemStyle: {
+                normal: { color: "#862421" },
+              },
+            },
+            {
+              value: 284,
+              name: "周五",
+              itemStyle: {
+                normal: { color: "#611a18" },
+              },
+            },
+            {
+              value: 267,
+              name: "周六",
+              itemStyle: {
+                normal: { color: "#571716" },
+              },
+            },
+            {
+              value: 525,
+              name: "周日",
+              itemStyle: {
+                normal: { color: "#461312" },
+              },
+            },
+          ].sort(function (a, b) {
+            return a.value - b.value;
+          }),
+        },
+      ],
+    };
+    pieChart.setOption(pieOption);
+
+    let lineChartDom = document.querySelector("#lineChart");
+    let lineChart = echarts.init(lineChartDom);
+    let base = +new Date(2021, 9, 3);
+    let oneDay = 24 * 3600 * 1000;
+    let date = [];
+    let data = [Math.random() * 150];
+    let now = new Date(base);
+    function addData(shift) {
+      now = [now.getFullYear(), now.getMonth() + 1, now.getDate()].join("/");
+      date.push(now);
+      data.push((Math.random() - 0.4) * 10 + data[data.length - 1]);
+
+      if (shift) {
+        date.shift();
+        data.shift();
+      }
+
+      now = new Date(+new Date(now) + oneDay);
+    }
+    for (let i = 1; i < 100; i++) {
+      addData();
+    }
+    let lineOption = {
+      title: {
+        text: "成都某景区年车流量统计",
+        textStyle: {
+          fontWeight: "normal",
+          color: "#fff",
+          fontSize: 14,
+        },
+        left: "center",
+      },
+      textStyle: {
+        //图例文字的样式
+        color: "#fff",
+        fontSize: 12,
+      },
+      xAxis: {
+        type: "category",
+        boundaryGap: false,
+        data: date,
+      },
+      yAxis: {
+        boundaryGap: [0, "50%"],
+        type: "value",
+      },
+      series: [
+        {
+          name: "成交",
+          type: "line",
+          smooth: true,
+          symbol: "none",
+          stack: "a",
+          areaStyle: {
+            normal: {},
+          },
+          data: data,
+          itemStyle: {
+            normal: { color: "#879bd7" },
+          },
+        },
+      ],
+    };
+    setInterval(function () {
+      addData(true);
+      lineChart.setOption({
+        xAxis: {
+          data: date,
+        },
+        series: [
+          {
+            name: "成交",
+            data: data,
+          },
+        ],
+      });
+    }, 500);
+    lineChart.setOption(lineOption);
+
+    $(".videoSelector > img").on("click", (data) => {
+      $("#sceneryVideo video source").attr("src", `../static/video/${data.target.alt}.mp4`)
+      $("#sceneryVideo video").load();
+    })
+
+    //顶部时间
+    function getTime() {
+      let myDate = new Date();
+      let myYear = myDate.getFullYear(); //获取完整的年份(4位,1970-????)
+      let myMonth = myDate.getMonth() + 1; //获取当前月份(0-11,0代表1月)
+      let myToday = myDate.getDate(); //获取当前日(1-31)
+      let myDay = myDate.getDay(); //获取当前星期X(0-6,0代表星期天)
+      let myHour = myDate.getHours(); //获取当前小时数(0-23)
+      let myMinute = myDate.getMinutes(); //获取当前分钟数(0-59)
+      let mySecond = myDate.getSeconds(); //获取当前秒数(0-59)
+      let week = [
+        "星期日",
+        "星期一",
+        "星期二",
+        "星期三",
+        "星期四",
+        "星期五",
+        "星期六",
+      ];
+      let nowTime;
+
+      nowTime =
+        myYear +
+        "-" +
+        fillZero(myMonth) +
+        "-" +
+        fillZero(myToday) +
+        "&nbsp;&nbsp;" +
+        week[myDay] +
+        "&nbsp;&nbsp;" +
+        fillZero(myHour) +
+        ":" +
+        fillZero(myMinute) +
+        ":" +
+        fillZero(mySecond);
+      $(".topTime").html(nowTime);
+    }
+    function fillZero(str) {
+      let realNum;
+      if (str < 10) {
+        realNum = "0" + str;
+      } else {
+        realNum = str;
+      }
+      return realNum;
+    }
+    setInterval(getTime, 1000);
+  </script>
+</html>

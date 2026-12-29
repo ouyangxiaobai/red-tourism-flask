@@ -1,0 +1,333 @@
+﻿<!DOCTYPE html>
+<html>
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta
+      name="viewport"
+      content="initial-scale=1.0, user-scalable=no, width=device-width"
+    />
+    <title>index</title>
+    <link rel="stylesheet" type="text/css" href="../static/css/reset.css" />
+    <link rel="stylesheet" type="text/css" href="../static/css/scanboard.css" />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="../static/css/jquery.shCircleLoader.css"
+    />
+    <style>
+      #chinaMap {
+        height: 80%;
+        width: 60%;
+        margin: 20px 10px 20px 25%;
+      }
+      #gaugeMap {
+        position: absolute;
+        top: 10%;
+        right: 0;
+        width: 400px;
+        height: 400px;
+      }
+      .accident-list {
+        position: absolute;
+        right: 20px;
+        top: 26%;
+        width: 240px;
+        height: 60%;
+        font-size: 16px;
+        color: #fff;
+        overflow: hidden;
+      }
+      .accident-title {
+        position: absolute;
+        font-size: 20px;
+        margin: 20px 0;
+        top: 15%;
+        right: 50px;
+        color: #fff;
+      }
+      .accident-item {
+        overflow: hidden;
+      }
+      .accident-item > li {
+        margin: 25px 0;
+        color: #ff8c01;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loader"></div>
+    <!--Top Start!-->
+    <div class="scanboardWp">
+      <div id="top">
+        <div class="wp clearfix">
+          <div class="left pageTit">
+            <a class="summaryBtn">导航菜单</a>
+          </div>
+          <div class="center topLogo">
+            <a href="#">红色旅游景点</a>
+          </div>
+          <div class="time_right">
+            <div class="topTime">时间加载中...</div>
+            <div class="clearfix">
+              <a href="{{ url_for('loginout') }}" class="signOut fr">退出</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!--Top End!-->
+
+      <!--Main Start!-->
+      <div id="main" class="wp clearfix">
+        <div class="left">
+          <div class="itemTit">
+            <span class="border-yellow"
+              ><a style="color: #fff" href="{{ url_for('scenery') }}"
+                >景区总览</a
+              ></span
+            >
+          </div>
+
+          <div class="itemTit">
+            <span class="border-blue"
+              ><a style="color: #fff" href="{{ url_for('evaluate') }}"
+                >景区评价</a
+              ></span
+            >
+          </div>
+        </div>
+        <!-- <div id="chinaMap"></div> -->
+        <!-- <div id="gaugeMap"></div> -->
+        <div class="center">
+          <!--中间大地图-->
+          <div id="myMap" class="item"></div>
+        </div>
+        <div class="accident-title">景区意外事故新闻：</div>
+        <div class="accident-list">
+          <ul class="accident-item">
+            {% for title, content in accident_tuple %}
+              <li>{{ title }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      <!--Main End!-->
+    </div>
+  </body>
+  <script type="text/javascript" src="../static/js/lib/jquery.min.js"></script>
+  <script
+    type="text/javascript"
+    src="../static/js/lib/jquery.shCircleLoader-min.js"
+  ></script>
+  <script type="text/javascript" src="../static/js/lib/echarts.min.js"></script>
+  <script type="text/javascript" src="../static/js/lib/fontscroll.js"></script>
+  <script
+    type="text/javascript"
+    src="../static/js/lib/jquery.nicescroll.js"
+  ></script>
+  <script
+    type="text/javascript"
+    src="http://webapi.amap.com/maps?v=1.4.3&key="
+  ></script>
+  <script
+    type="text/javascript"
+    src="../static/js/scanboard/heatmapData.js"
+  ></script>
+  <script type="text/javascript" src="../static/js/scanboard/index.js"></script>
+  <script>
+    let MarginTop = 0;
+    setInterval(() => {
+        $(".accident-item").css("margin-top", `-${MarginTop}px`)
+        MarginTop += 20;
+        if (MarginTop === 200) {
+          MarginTop = 0
+        }
+    }, 1000)
+
+
+    $.getJSON("../static/js/中国.json", function (data) {
+      echarts.registerMap("china", data);
+      let chinaMap = echarts.init(document.querySelector("#chinaMap"));
+      let option = {
+        // backgroundColor: "#404a59",
+        title: {
+          text: "旅游景点展示",
+          x: "center",
+          textStyle: {
+            color: "#fff",
+          },
+        },
+        tooltip: {
+          trigger: "item",
+          formatter: function (params) {
+            return params.name + " : " + params.value[2];
+          },
+          extraCssText: "height:20px;",
+        },
+        legend: {
+          orient: "vertical",
+          y: "bottom",
+          x: "right",
+          data: ["pm2.5"],
+          textStyle: {
+            color: "#fff",
+          },
+        },
+        visualMap: {
+          min: 0,
+          max: 100,
+          calculable: true,
+          inRange: {
+            color: ["#50a3ba", "#eac736", "#d94e5d"],
+          },
+          textStyle: {
+            color: "#fff",
+          },
+        },
+        geo: {
+          map: "china",
+          roam: true,
+          aspectScale: 1,
+          label: {
+            emphasis: {
+              show: true,
+              color: "#fff",
+            },
+          },
+          itemStyle: {
+            normal: {
+              areaColor: "#3e5ea9",
+              borderColor: "#111",
+            },
+            emphasis: {
+              areaColor: "#5183bb",
+            },
+          },
+        },
+      };
+
+      chinaMap.setOption(option);
+    });
+
+    let gaugeMap = echarts.init(document.querySelector("#gaugeMap"));
+    let gaugeOption = {
+      series: [
+        {
+          type: "gauge",
+          center: ["50%", "50%"],
+          startAngle: 200,
+          endAngle: -20,
+          min: 0,
+          max: 60,
+          splitNumber: 12,
+          itemStyle: {
+            color: "#FFAB91",
+          },
+          progress: {
+            show: true,
+            width: 30,
+          },
+
+          pointer: {
+            show: false,
+          },
+          axisLine: {
+            lineStyle: {
+              width: 30,
+            },
+          },
+          axisTick: {
+            distance: -45,
+            splitNumber: 5,
+            lineStyle: {
+              width: 2,
+              color: "#999",
+            },
+          },
+          splitLine: {
+            distance: -52,
+            length: 14,
+            lineStyle: {
+              width: 3,
+              color: "#999",
+            },
+          },
+          axisLabel: {
+            distance: -20,
+            color: "#999",
+            fontSize: 20,
+          },
+          anchor: {
+            show: false,
+          },
+          title: {
+            show: false,
+          },
+          detail: {
+            valueAnimation: true,
+            width: "60%",
+            lineHeight: 40,
+            height: "15%",
+            borderRadius: 8,
+            offsetCenter: [0, "-15%"],
+            fontSize: 60,
+            fontWeight: "bolder",
+            formatter: "{value} °C",
+            color: "auto",
+          },
+          data: [
+            {
+              value: 20,
+            },
+          ],
+        },
+
+        {
+          type: "gauge",
+          center: ["50%", "50%"],
+          startAngle: 200,
+          endAngle: -20,
+          min: 0,
+          max: 60,
+          itemStyle: {
+            color: "#FD7347",
+          },
+          progress: {
+            show: true,
+            width: 8,
+          },
+
+          pointer: {
+            show: false,
+          },
+          axisLine: {
+            show: false,
+          },
+          axisTick: {
+            show: false,
+          },
+          splitLine: {
+            show: false,
+          },
+          axisLabel: {
+            show: false,
+          },
+          detail: {
+            show: false,
+          },
+          data: [
+            {
+              value: 20,
+            },
+          ],
+        },
+      ],
+    };
+    setInterval(function () {
+      let random = (Math.random() * 60).toFixed(2) - 0;
+      gaugeOption.series[0].data[0].value = random;
+      gaugeOption.series[1].data[0].value = random;
+      gaugeMap.setOption(gaugeOption, true);
+    }, 2000);
+    gaugeMap.setOption(gaugeOption);
+  </script>
+</html>

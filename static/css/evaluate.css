@@ -1,0 +1,33 @@
+#left_1_1{
+    position: absolute;
+    width: 30%;
+    left:0;
+    height:40%;
+}
+
+#left_1_2{
+    position: absolute;
+    width: 30%;
+    height:40%;
+    left:0;
+    top:55%;
+}
+#center_1_1{
+    position: absolute;
+    width: 40%;
+    height:40%;
+    left:30%;
+}
+#center_1_2{
+    position: absolute;
+    width: 40%;
+    height: 40%;
+    left:30%;
+    top:55%;
+}
+#right_1{
+    position: absolute;
+    width: 30%;
+    right:0;
+    height: 80%;
+}

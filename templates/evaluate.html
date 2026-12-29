@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Title</title>
+    <link rel="stylesheet" type="text/css" href="../static/css/reset.css"/>
+    <link rel="stylesheet" type="text/css" href="../static/css/scanboard.css"/>
+    <style>
+        html,
+        body {
+            height: 100%;
+            background: url(../static/images/bg.jpg);
+        }
+
+        .wrapper {
+            position: absolute;
+            overflow: hidden;
+            width: 300px;
+            height: 100vh;
+        }
+
+        .sidebar {
+            font-size: 20px;
+            color: #fff;
+            height: 90vh;
+            overflow: auto;
+            margin: 0 0 0 40px;
+            overflow-y: scroll;
+            overflow-x: hidden;
+            width: 290px;
+        }
+
+        .sceneryItem {
+            margin-top: 30px;
+            height: 60px;
+            overflow: hidden;
+            text-align: center;
+            border: 1px solid #527ba4;
+            width: 80%;
+            border-radius: 10px;
+            padding: 0px 13px;
+            white-space: nowrap;
+            line-height: 60px;
+            cursor: pointer;
+            background-color: #0d283f;
+            list-style: none;
+        }
+
+        .evaluate {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 60vw;
+            height: 40vh;
+            position: absolute;
+            top: 13vh;
+            right: 7vw;
+            background-color: #0d283f;
+            border: 1px solid #fff;
+            border-radius: 5px;
+        }
+
+        .sightImg {
+            width: 50%;
+            height: 100%;
+        }
+
+        .sightImg > img {
+            position: absolute;
+            top: 0;
+            right: 0;
+            object-fit: cover;
+            height: 100%;
+            width: 30%;
+            border-radius: 10px;
+        }
+
+        #scenery_chart {
+            height: 90%;
+            width: 320px;
+        }
+
+        .scenery_info {
+            width: 40%;
+            height: 100%;
+            color: #fff;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .scenery_info > div {
+            margin: 10px 0;
+        }
+
+        .scenery_info .sightName {
+            font-size: 26px;
+            white-space: nowrap;
+            margin: 10px 0;
+        }
+
+        #evaluate {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 66vw;
+            height: 35vh;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        #evaluate ul {
+            min-height: 140px;
+            width: 60vw;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .evaluate-author {
+            float: left;
+            margin-right: 20px;
+        }
+
+        .evaluate-score {
+            float: left;
+        }
+
+        .evaluate-date {
+            float: right;
+        }
+
+        .evaluate-content {
+            margin-top: 35px;
+        }
+    </style>
+</head>
+<body>
+<div id="top">
+    <div class="wp clearfix">
+        <div class="left pageTit">
+            <a class="summaryBtn" href="javascript:;">综合分析</a>
+        </div>
+        <div class="center topLogo">
+            <a href="#">红色旅游景点</a>
+        </div>
+        <div class="time_right">
+            <div class="topTime">时间加载中...</div>
+            <div class="clearfix">
+                <a href="{{ url_for('loginout') }}" class="signOut fr">退出</a>
+                <a href="{{ url_for('scanboard') }}" class="signOut fr">返回</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="wrapper">
+    <div class="sidebar">
+        <ul>
+            {% for item in chengdu_scenery %}
+                <li class="sceneryItem">{{ item.sightName }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+<div class="evaluate">
+    <div id="scenery_chart"></div>
+    <div class="scenery_info">
+        <div class="sightName">{{ chengdu_scenery[0].sightName }}</div>
+        <div class="address">{{ chengdu_scenery[0].address }}</div>
+        <div class="districts">{{ chengdu_scenery[0].districts }}</div>
+        <div class="intro">{{ chengdu_scenery[0].intro }}</div>
+        <div class="qunarPrice">票价：{{ chengdu_scenery[0].qunarPrice }}</div>
+        <div class="discount">折扣：{{ chengdu_scenery[0].discount }}</div>
+        <div style="margin-top: 80px;" class="pingjun">评分：<span style="    color: #2196f3;
+    font-size: 23px;" class="val">{{ pingjun }}</span><span>/5分</span></div>
+    </div>
+    <div class="sightImg">
+        <img src="{{ chengdu_scenery[0].sightImgURL }}" alt=""/>
+    </div>
+</div>
+<div id="evaluate">
+    <div>
+        {% for item in scenery_evaluate %}
+        <ul>
+            <li style="height: 10px">
+                <span class="evaluate-author">游客：{{ item[0] }}</span>
+                <span class="evaluate-score">评分：{{ item[3] }}分</span>
+                <span class="evaluate-date">时间：{{ item[2] }}</span>
+            </li>
+            <li class="evaluate-content">
+                {{ item[1] }}
+            </li>
+        </ul>
+        {% endfor %}
+    </div>
+</div>
+</body>
+<script type="text/javascript" src="../static/js/lib/jquery.min.js"></script>
+<script type="text/javascript" src="../static/js/lib/echarts.min.js"></script>
+<script>
+    let evaluateMarginTop = 0;
+    setInterval(() => {
+        $("#evaluate > div").css("margin-top", `-${evaluateMarginTop}px`)
+        evaluateMarginTop += 20;
+    }, 1000)
+
+    let chengdu_scenery = {{ chengdu_scenery | tojson | safe}};
+    let evaluate = $(".evaluate");
+
+    let scenery_dom = document.getElementById("scenery_chart");
+    let scenery_chart = echarts.init(scenery_dom);
+    let option = {
+        title: {
+            text: '景区评价一览',
+            left: 'center',
+            show: true,
+            textStyle: {
+                fontWeight: "normal",
+                color: "#fff",
+                fontSize: 14
+            },
+        },
+        tooltip: {
+            trigger: 'item',
+            formatter: '{a} <br/>{b} : {c} ({d}%)'
+        },
+        legend: {
+            left: 'center',
+            top: 'bottom',
+            data: ['好评', '中评', '差评'],
+            textStyle: {//图例文字的样式
+                color: '#fff',
+                fontSize: 12
+            }
+        },
+        series: [
+            {
+                name: '景区评价一览',
+                type: 'pie',
+                radius: ['10%', '50%'],
+                center: ['50%', '50%'],
+                roseType: 'radius',
+                label: {
+                    show: false
+                },
+                emphasis: {
+                    label: {
+                        show: true
+                    }
+                },
+                itemStyle: {
+                    borderRadius: 20,
+                    color: '#fff'
+                },
+                data: [
+                    {
+                        value: 3091, name: '好评',
+                        itemStyle: {
+                            normal: {color: '#ee6666'}
+                        }
+                    },
+                    {
+                        value: 1400, name: '中评',
+                        itemStyle: {
+                            normal: {color: '#73c0de'}
+                        }
+                    },
+                    {
+                        value: 305, name: '差评',
+                        itemStyle: {
+                            normal: {color: '#3ba272'}
+                        }
+                    },
+                ]
+            }
+        ]
+    };
+    scenery_chart.setOption(option)
+
+    function randomScore() {
+        scoreList = [
+            [10091, 1400, 305],
+            [8105, 2493, 164],
+            [3158, 819, 305],
+            [2114, 902, 404],
+            [4059, 1400, 534],
+            [10032, 1400, 500],
+            [9974, 2510, 1090]
+        ]
+        let score = scoreList[Math.floor(Math.random() * scoreList.length)]
+        return score
+    }
+
+    let sceneryItem = $(".sceneryItem")
+    sceneryItem.on("click", (params) => {
+        for (let item of chengdu_scenery) {
+            if (params.target.innerHTML === item.sightName) {
+                console.log(item.sightName);
+                $(".sightImg > img").attr("src", item.sightImgURL)
+                $(".scenery_info > .sightName").text(item.sightName)
+                $(".scenery_info > .address").text(item.address)
+                $(".scenery_info > .districts").text(item.districts)
+                $(".scenery_info > .intro").text(item.intro)
+                $(".scenery_info > .qunarPrice").text(`票价：${item.qunarPrice}`)
+                $(".scenery_info > .discount").text(`折扣：${item.discount}`)
+                $(".scenery_info > .pingjun > .val").text(`${item.pingjun}`)
+                let score = randomScore()
+                scenery_chart.setOption({
+                    series: [
+                        {
+                            data: [
+                                {
+                                    value: score[0], name: '好评',
+                                    itemStyle: {
+                                        normal: {color: '#ee6666'}
+                                    }
+                                },
+                                {
+                                    value: score[1], name: '中评',
+                                    itemStyle: {
+                                        normal: {color: '#73c0de'}
+                                    }
+                                },
+                                {
+                                    value: score[2], name: '差评',
+                                    itemStyle: {
+                                        normal: {color: '#3ba272'}
+                                    }
+                                },
+                            ]
+                        }
+                    ]
+                })
+                $.ajax({
+                    url: "/evaluate",
+                    type: "POST",
+                    data: JSON.stringify({sightId: item.sightId}),
+                    contentType: "application/json;charset=utf-8",
+                    success: function (data) {
+                        let evaluate_dom = $("#evaluate > div").html("")
+                        evaluateMarginTop = 0;
+                        for (item of data.evaluate) {
+                            evaluate_dom.append(`
+                                <ul>
+                                    <li style="height: 10px;">
+                                        <span class="evaluate-author">游客：${item.author}</span>
+                                        <span class="evaluate-score">评分：${item.score}分</span>
+                                        <span class="evaluate-date">时间：${item.date}</span>
+                                    </li>
+                                    <li class="evaluate-content">${item.content}</li>
+                                </ul>
+                            `)
+                        }
+                    },
+                })
+                break;
+            }
+        }
+    })
+
+    //顶部时间
+    function getTime() {
+        let myDate = new Date();
+        let myYear = myDate.getFullYear(); //获取完整的年份(4位,1970-????)
+        let myMonth = myDate.getMonth() + 1; //获取当前月份(0-11,0代表1月)
+        let myToday = myDate.getDate(); //获取当前日(1-31)
+        let myDay = myDate.getDay(); //获取当前星期X(0-6,0代表星期天)
+        let myHour = myDate.getHours(); //获取当前小时数(0-23)
+        let myMinute = myDate.getMinutes(); //获取当前分钟数(0-59)
+        let mySecond = myDate.getSeconds(); //获取当前秒数(0-59)
+        let week = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+        let nowTime;
+
+        nowTime = myYear + '-' + fillZero(myMonth) + '-' + fillZero(myToday) + '&nbsp;&nbsp;' + week[myDay] + '&nbsp;&nbsp;' + fillZero(myHour) + ':' + fillZero(myMinute) + ':' + fillZero(mySecond);
+        $('.topTime').html(nowTime);
+    }
+
+    function fillZero(str) {
+        let realNum;
+        if (str < 10) {
+            realNum = '0' + str;
+        } else {
+            realNum = str;
+        }
+        return realNum;
+    }
+
+    setInterval(getTime, 500);
+</script>
+</html>

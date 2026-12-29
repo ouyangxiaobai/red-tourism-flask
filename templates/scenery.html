@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Document</title>
+    <link rel="stylesheet" type="text/css" href="../static/css/reset.css"/>
+    <link rel="stylesheet" type="text/css" href="../static/css/scanboard.css"/>
+    <style>
+        html,
+        body {
+            height: 100%;
+            background: url(../static/images/bg.jpg);
+        }
+
+        #sceneryContainer {
+            height: 90%;
+            position: relative;
+            margin-bottom: 5px;
+        }
+
+        #geomap {
+            position: absolute;
+            top: 35px;
+            left: 20px;
+            width: 40%;
+            height: 80%;
+            border-radius: 10px;
+        }
+
+        #sceneryMap {
+            position: absolute;
+            top: 35px;
+            right: 20px;
+            width: 52%;
+            height: 50%;
+            border-radius: 10px;
+        }
+
+        #scenery {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 52%;
+            height: 40%;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        .sceneryHeat {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50%;
+            height: 100%;
+            display: inline-block;
+        }
+
+        #sceneryLevel {
+            position: absolute;
+            top: 0;
+            right: 20px;
+            display: inline-block;
+            height: 100%;
+            width: 40%;
+        }
+
+        .itemCon {
+            height: 80%;
+        }
+    </style>
+    <script
+            type="text/javascript"
+            src="../static/js/lib/jquery.min.js"
+    ></script>
+    <script
+            type="text/javascript"
+            src="../static/js/lib/echarts.min.js"
+    ></script>
+    <script
+            type="text/javascript"
+            src="../static/js/lib/fontscroll.js"
+    ></script>
+    <script
+            type="text/javascript"
+            src="../static/js/lib/jquery.nicescroll.js"
+    ></script>
+</head>
+<body>
+<div id="top">
+    <div class="wp clearfix">
+        <div class="left pageTit">
+            <a class="summaryBtn" href="javascript:;">综合分析</a>
+        </div>
+        <div class="center topLogo">
+            <a href="#">红色旅游景点</a>
+        </div>
+        <div class="time_right">
+            <div class="topTime">时间加载中...</div>
+            <div class="clearfix">
+                <a href="{{ url_for('loginout') }}" class="signOut fr">退出</a>
+                <a href="{{ url_for('scanboard') }}" class="signOut fr">返回</a>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="sceneryContainer">
+    <div id="geomap"></div>
+    <div id="sceneryMap"></div>
+    <div id="scenery">
+        <div class="sceneryHeat">
+            <div class="itemTit">
+                <span class="border-blue"><a style="color: #fff">景点热度</a></span>
+            </div>
+            <div class="itemCon itembg">
+                <div class="StateBox">
+                    <div class="StateTit" style="color: white">
+                        <span>景区名称</span>
+                        <span style="float: right">星级指数</span>
+                    </div>
+                    <div id="FontScroll" style="color: #ff8c01">
+                        <ul>
+                            <li>
+                                <div class="fontInner clearfix">
+                                    <span>青城山--都江堰旅游景区</span>
+                                    <span style="float: right">5A</span>
+                                </div>
+                            </li>
+
+                            <li>
+                                <div class="fontInner clearfix">
+                                    <span>峨眉山风景名胜区</span>
+                                    <span style="float: right">5A</span>
+                                </div>
+                            </li>
+
+                            <li>
+                                <div class="fontInner clearfix">
+                                    <span>九寨沟风景名胜区</span>
+                                    <span style="float: right">5A</span>
+                                </div>
+                            </li>
+
+                            <li>
+                                <div class="fontInner clearfix">
+                                    <span>乐山大佛景区</span>
+                                    <span style="float: right">5A</span>
+                                </div>
+                            </li>
+
+                            <li>
+                                <div class="fontInner clearfix">
+                                    <span>黄龙国家级风景名胜区</span>
+                                    <span style="float: right">5A</span>
+                                </div>
+                            </li>
+
+                            <li>
+                                <div class="fontInner clearfix">
+                                    <span>汶川特别旅游区</span>
+                                    <span style="float: right">5A</span>
+                                </div>
+                            </li>
+
+                            <li>
+                                <div class="fontInner clearfix">
+                                    <span>北川羌城旅游区</span>
+                                    <span style="float: right">5A</span>
+                                </div>
+                            </li>
+
+                            <li>
+                                <div class="fontInner clearfix">
+                                    <span>邓小平故里旅游区</span>
+                                    <span style="float: right">5A</span>
+                                </div>
+                            </li>
+
+                            <li>
+                                <div class="fontInner clearfix">
+                                    <span>阆中古城</span>
+                                    <span style="float: right">5A</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="sceneryLevel"></div>
+    </div>
+</div>
+</body>
+
+<script
+        type="text/javascript"
+        src="http://webapi.amap.com/maps?v=1.4.3&key="
+></script>
+<script>
+    //热门景点文字滚动
+    $('#FontScroll').FontScroll({time: 3000, num: 1});
+
+    sceneryLevelOption = {
+        title: {
+            text: '景区等级数量',
+            textStyle: {
+                color: '#fddc01'
+            },
+            left: 'center'
+        },
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: {            // 坐标轴指示器，坐标轴触发有效
+                type: 'shadow'        // 默认为直线，可选为：'line' | 'shadow'
+            }
+        },
+        grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '3%',
+            containLabel: true
+        },
+        xAxis: [
+            {
+                type: 'category',
+                data: ['5A景区', '4A景区', '3A景区', '2A景区', '1A景区'],
+                axisTick: {
+                    alignWithLabel: true
+                },
+                axisLine: {
+                    lineStyle: {
+                        color: '#fff'
+                    }
+                }
+            },
+
+        ],
+        yAxis: [
+            {
+                type: 'value',
+                axisLine: {
+                    lineStyle: {
+                        color: '#fff'
+                    }
+                }
+            }
+        ],
+        series: [
+            {
+                name: '直接访问',
+                type: 'bar',
+                barWidth: '60%',
+                data: [15, 303, 333, 106, 3]
+            }
+        ]
+    };
+    let sceneryLevelChart = echarts.init(document.getElementById('sceneryLevel'));
+    sceneryLevelChart.setOption(sceneryLevelOption);
+
+    let map = new AMap.Map('sceneryMap', {
+        zoom: 11,//级别
+        viewMode: '3D',//使用3D视图
+        animateEnable: true
+    });
+
+    let FiveStarPoints = {{ FiveStarPoints | tojson | safe }};
+
+    let geoPoints = []
+    for (item of FiveStarPoints) {
+        let point = {
+            "name": item.name,
+            "value": [Number(item.lon), Number(item.lat), item.value]
+        }
+        geoPoints.push(point)
+    }
+
+    // 在线请求地址
+    // https://geo.datav.aliyun.com/areas_v2/bound/510000_full.json
+    $.getJSON(
+        "../static/js/四川省.json",
+        function (data) {
+            echarts.registerMap("sichuan", data);
+            let chart = echarts.init(document.getElementById("geomap"));
+            let option = {
+                // backgroundColor: "#404a59",
+                title: {
+                    text: "旅游景点展示",
+                    x: "center",
+                    textStyle: {
+                        color: "#fff",
+                    },
+                },
+                tooltip: {
+                    trigger: "item",
+                    formatter: function (params) {
+                        return params.name + " : " + params.value[2];
+                    },
+                    extraCssText: "height:20px;",
+                },
+                legend: {
+                    orient: "vertical",
+                    y: "bottom",
+                    x: "right",
+                    data: ["pm2.5"],
+                    textStyle: {
+                        color: "#fff",
+                    },
+                },
+                visualMap: {
+                    min: 0,
+                    max: 100,
+                    calculable: true,
+                    inRange: {
+                        color: ["#50a3ba", "#eac736", "#d94e5d"],
+                    },
+                    textStyle: {
+                        color: "#fff",
+                    },
+                },
+                geo: {
+                    map: "sichuan",
+                    roam: true,
+                    aspectScale: 1,
+                    label: {
+                        emphasis: {
+                            show: true,
+                            color: "#fff",
+                        },
+                    },
+                    itemStyle: {
+                        normal: {
+                            areaColor: "#323c48",
+                            borderColor: "#111",
+                        },
+                        emphasis: {
+                            areaColor: "#2a333d",
+                        },
+                    },
+                },
+                series: [
+                    {
+                        name: "景区热度",
+                        type: "effectScatter",
+                        coordinateSystem: "geo",
+                        data: geoPoints.slice(0, 8),
+                        symbolSize: 12,
+                        label: {
+                            normal: {
+                                show: false,
+                            },
+                            emphasis: {
+                                show: false,
+                            },
+                        },
+                        itemStyle: {
+                            emphasis: {
+                                borderColor: "#fff",
+                                borderWidth: 1,
+                            },
+                        },
+                    },
+                    {
+                        name: "景区热度",
+                        type: "scatter",
+                        coordinateSystem: "geo",
+                        data: geoPoints.slice(9, 17),
+                        symbolSize: 12,
+                        label: {
+                            normal: {
+                                show: false,
+                            },
+                            emphasis: {
+                                show: false,
+                            },
+                        },
+                        itemStyle: {
+                            emphasis: {
+                                borderColor: "#fff",
+                                borderWidth: 1,
+                            },
+                        },
+                    },
+                    {
+                        //没有visualMap的情况，同颜色大小标识不同的等级
+                        name: "景区热度",
+                        type: "scatter",
+                        coordinateSystem: "geo",
+                        data: geoPoints.slice(17, 25),
+                        symbolSize: function (val) {
+                            return val[2] / 10;
+                        },
+                        label: {
+                            normal: {
+                                formatter: "{b}",
+                                position: "right",
+                                show: false,
+                            },
+                            emphasis: {
+                                show: true,
+                            },
+                        },
+                        itemStyle: {
+                            normal: {
+                                color: "#ddb926",
+                            },
+                        },
+                    },
+                    {
+                        name: "景区热度ui",
+                        type: "effectScatter",
+                        coordinateSystem: "geo",
+                        data: geoPoints.slice(26, 34),
+                        symbolSize: function (val) {
+                            return val[2] / 10;
+                        },
+                        showEffectOn: "emphasis",
+                        rippleEffect: {
+                            brushType: "stroke",
+                        },
+                        hoverAnimation: true,
+                        label: {
+                            normal: {
+                                formatter: "{b}",
+                                position: "right",
+                                show: true,
+                            },
+                        },
+                        itemStyle: {
+                            normal: {
+                                color: "#f4e925",
+                                shadowBlur: 10,
+                                shadowColor: "#333",
+                            },
+                        },
+                        zlevel: 1,
+                    },
+                ],
+            };
+
+            chart.setOption(option);
+
+            // 解绑click事件
+            chart.off("click");
+            //给地图添加监听事件
+            chart.on("click", (params) => {
+                console.log(params.name);
+                $.ajax({
+                    url: "/scenery",
+                    type: "POST",
+                    data: JSON.stringify({name: params.name}),
+                    contentType: "application/json;charset=utf-8",
+                    success: function (data) {
+                        if (data.isCity === "1") {
+                            for (item of data.scenery_list) {
+                                document.querySelector("#FontScroll > ul").insertAdjacentHTML("afterbegin", `<li>
+                                    <div class="fontInner clearfix">
+                                        <span>${item.name}</span>
+                                        <span style="float: right">${item.level}</span>
+                                    </div>
+                                </li>`)
+                            }
+
+                            let lon = data.scenery_list[0].lon
+                            let lat = data.scenery_list[0].lat
+                            map.setCenter([lon, lat])
+
+                            sceneryLevelChart.setOption({
+                                series: [
+                                    {
+                                        name: '景区数量',
+                                        type: 'bar',
+                                        barWidth: '60%',
+                                        data: data.star_level
+                                    }
+                                ]
+                            });
+
+                        } else {
+                            let lon = data.scenery_list[0].lon
+                            let lat = data.scenery_list[0].lat
+                            map.setCenter([lon, lat])
+                        }
+                    },
+                });
+            });
+        }
+    );
+
+    //顶部时间
+    function getTime() {
+        let myDate = new Date();
+        let myYear = myDate.getFullYear(); //获取完整的年份(4位,1970-????)
+        let myMonth = myDate.getMonth() + 1; //获取当前月份(0-11,0代表1月)
+        let myToday = myDate.getDate(); //获取当前日(1-31)
+        let myDay = myDate.getDay(); //获取当前星期X(0-6,0代表星期天)
+        let myHour = myDate.getHours(); //获取当前小时数(0-23)
+        let myMinute = myDate.getMinutes(); //获取当前分钟数(0-59)
+        let mySecond = myDate.getSeconds(); //获取当前秒数(0-59)
+        let week = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+        let nowTime;
+
+        nowTime = myYear + '-' + fillZero(myMonth) + '-' + fillZero(myToday) + '&nbsp;&nbsp;' + week[myDay] + '&nbsp;&nbsp;' + fillZero(myHour) + ':' + fillZero(myMinute) + ':' + fillZero(mySecond);
+        $('.topTime').html(nowTime);
+    }
+
+    function fillZero(str) {
+        let realNum;
+        if (str < 10) {
+            realNum = '0' + str;
+        } else {
+            realNum = str;
+        }
+        return realNum;
+    }
+
+    setInterval(getTime, 500);
+</script>
+</html>
